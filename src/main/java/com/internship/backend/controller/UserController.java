@@ -41,13 +41,26 @@ public class UserController {
         result.put("data", savedUser);
         return result;
     }
-    @GetMapping("/")
-    public Map<String, Object> home() {
-        Map<String, Object> info = new HashMap<>();
-        info.put("name", "大学生实习信息管理系统后端");
-        info.put("version", "1.0.0");
-        info.put("status", "running");
-        info.put("time", LocalDateTime.now().toString());
-        return info;
+    @PostMapping("/login")
+    public Map<String, Object> login(@RequestBody Map<String, String> loginRequest) {
+        Map<String, Object> result = new HashMap<>();
+        String username = loginRequest.get("username");
+        String password = loginRequest.get("password");
+
+        return userRepository.findByUsername(username)
+                .filter(user -> user.getPassword().equals(password))
+                .map(user -> {
+                    user.setPassword(null);
+                    result.put("code", 200);
+                    result.put("message", "登录成功");
+                    result.put("data", user);
+                    return result;
+                })
+                .orElseGet(() -> {
+                    result.put("code", 401);
+                    result.put("message", "用户名或密码错误");
+                    return result;
+                });
     }
+
 }
